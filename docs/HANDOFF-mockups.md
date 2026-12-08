@@ -9,6 +9,21 @@ This note is for building the EMA website from the mock-ups in this folder. Both
 
 The preview links only open for people they have been shared with. The files in this folder are the source of truth.
 
+## 0. Build on the existing site
+
+The site already exists in this repo: https://posture-buddy.pages.dev. It runs on Cloudflare Pages with no build step: plain HTML and ES modules in `src/`, a D1 database, and the data API in `functions/api/data/`. The mock-ups add to it rather than replace it.
+
+| Mock-up | Already in the repo | What's new |
+| --- | --- | --- |
+| Setup: camera, calibrate, start session | `index.html` and `chrome.html` (the companion) already do this. | Mostly the look and the sign-up wording. |
+| Session in progress, movement breaks | `chrome.html` / `src/companion.js`: floating blob, breaks every N minutes, Start break / Snooze / Skip. | Character choice (jelly blob, metaball, dandelion) and the break settings from the mock's Customize screen. |
+| Dashboard | `dashboard.html` / `src/dashboard.js` is the researchers' study dashboard: every participant, behind the study key. | A personal dashboard for one user: posture art, percent in range, breaks taken, insights, streak. It can read the same companion session files. |
+| Sign-up, accounts, friends, social feed | Not built. Users today are participant IDs plus a shared study key. | Real accounts and login, profile and goals storage, friends and comments. This is the largest new piece of backend work. |
+
+The mock-ups are written the same way as the site (one HTML file, plain JS), so their code can move into `src/` modules directly.
+
+**Deploying:** `./deploy.sh` publishes the committed files of whatever branch is checked out, `docs/` included. Deploying from this branch puts these mock-ups on the public site at `/docs/...`. That is harmless, but worth knowing.
+
 ## 1. User flow (`user-flow-mock.html`)
 
 - **Routing:** hash routes, one `<section class="view" id="v-NAME">` per screen.
@@ -76,14 +91,28 @@ The page's "For the engineer" section has more detail.
 
 ## 3. Making posture art real
 
-Log one row per 10 seconds during a session:
-- the smoothed deviations EMA already keeps in `sm`: `trunk`, `tilt`, `head`, `shoulder`;
-- the live score;
-- whether the person is present.
+Most of the data is already saved. Each companion session writes `companion_<date-time>_<mode>.jsonl` to the study storage (D1 via `functions/api/data/`). It holds one row a second with:
+- the pipeline's study fields (`src/pipeline.js` `FIELDS`): `trunk`, `lateral`, `head`, `protraction`, `elevL`, `elevR` and more;
+- `present`;
+- `live_score`;
+- `break` (1 while EMA is asking, 2 while on a break);
+- break events.
 
-Also log the movement breaks the companion records.
+To turn those rows into the art's inputs, reuse the app's own mapping:
+1. `toEma()` in `src/ema.js` converts the study fields to EMA scores.
+2. The deviation `dev()` in `src/ema.js` (ideal 90, worst 30) turns those scores into 0 to 1 deviations.
+3. Assemble the stem inputs from them:
+   - trunk deviation → `trunk`;
+   - side deviation × `MAX_TILT` × the sign of `lean` → `tilt`;
+   - head deviation → `head`;
+   - shoulder deviation → `shoulder`.
+4. Smooth them the way EMA does (`MOTION` in `src/ema.js`), so the art matches what the person saw.
 
-For a day, build the arrays above from those rows and call `stem()` per sample. A day of real data replaces `genDay()`. Session times will not always be 9am to 5pm, so set `N` and the strip labels from the actual session span.
+Then build the arrays above and call `stem()` per sample. One row every 10 seconds is enough. A day of real data replaces `genDay()`.
+
+Two smaller points:
+- **Several sessions in a day:** a day can contain more than one session. Join them, with the gaps as `away`.
+- **Session times:** these won't always be 9am to 5pm, so set `N` and the strip labels from the actual time span.
 
 **Privacy:** the art is drawn from these numbers only. No video or images of the person are stored or used.
 
