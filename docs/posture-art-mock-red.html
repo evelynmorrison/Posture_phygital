@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMA posture art mock, gold to red</title>
+<style>
+/* VOICE: quiet, photographic; the art is the only light on a plain white page.
+   IDEA: a Gilbreth chronocyclegraph of the EMA dandelion: a long exposure of the stem sweeping around its one fixed base.
+   PICTURE: every moment of the day draws the stem as a streak of light from the base (geometry from src/ema.js plant());
+   upright builds a bright column, leans fan to the sides, slumps hook over and droop. The head carries a pulsing lamp.
+   COLOUR and TYPE: white page, black text; the panels are a dark studio with a grid wall and floor, warm white light; system sans.
+   LAYOUT: one large panel with controls, a how-to-read list, three comparison panels, notes for the engineer. */
+:root{color-scheme:light;--ink:#111;--soft:#666;--line:#d6d6d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 64px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:48px 0 12px}
+p{margin:0 0 14px;max-width:66ch}
+.art{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#060606}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wide{aspect-ratio:4/3}
+.small{aspect-ratio:4/5}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:20px 0 14px}
+.controls label{font-weight:600;display:flex;align-items:center;gap:12px;flex:1 1 320px}
+.controls input{flex:1;accent-color:#111;height:44px}
+.controls output{font-variant-numeric:tabular-nums;width:4ch;text-align:right}
+.btn{min-height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn:focus-visible,.controls input:focus-visible{outline:3px solid #000;outline-offset:2px}
+.cap{margin:10px 0 0;color:var(--soft);font-size:14px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;padding:0;margin:0;list-style:none}
+.read li{border-top:1px solid var(--line);padding-top:10px}
+.read b{display:block}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.three figure{margin:0}
+.three figcaption{margin-top:8px;font-size:14px}
+.three figcaption b{display:block;font-size:16px}
+.eng{padding-left:20px}.eng li{margin:6px 0}
+code{font-size:14px;background:#f2f2f2;padding:1px 5px;border-radius:4px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.three,.read{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Posture art: a long exposure of your day (gold to red)</h1>
+  <p>The EMA dandelion grows from one fixed point. Imagine a light running up its stem and a lamp on its seed head, photographed all day with the shutter open. Sitting well, the stem stands tall and the light piles up into one bright column. Leaning sweeps it off to the side. Slumping your trunk hooks it over so it droops. Raising your shoulders folds the seed head shut into a tight bud.</p>
+  <p>In this version the light changes colour with your posture: gold while you are upright and in range, warming through amber to red the further you are from it.</p>
+
+  <div class="controls">
+    <label for="q">Percent in range <input type="range" id="q" min="0" max="100" step="1" value="80"><output id="qv" for="q">80%</output></label>
+    <button class="btn" id="again">New sample day</button>
+  </div>
+  <div class="art wide"><canvas id="main" role="img" aria-label="Posture art: light traces of the EMA dandelion's stem sweeping around its base over a sample day"></canvas></div>
+  <p class="cap" id="cap" role="status"></p>
+
+  <h2>How to read it</h2>
+  <ul class="read">
+    <li><b>The point at the bottom</b>The base of the dandelion. Every trace starts here, the way the stem is rooted.</li>
+    <li><b>The bright column</b>Time in range. The stem stands tall, so the light keeps landing in the same place and glows warm and strong.</li>
+    <li><b>Fans to the left and right</b>Leaning to one side. The whole stem tips that way, sweeping a fan of light.</li>
+    <li><b>Hooks that droop</b>Trunk slump. The top of the stem curls over and hangs, as the dandelion does on screen. The deeper the slump, the further it falls.</li>
+    <li><b>Open seed heads and tight buds</b>Your shoulders. Every five minutes the seed head is drawn at the tip: relaxed shoulders open it into a soft burst of seeds, and raised shoulders fold it shut into a small, bright bud.</li>
+    <li><b>The lamp and its pulses</b>A lamp on the seed head draws its path, with one teardrop pulse a minute that points the way it was moving. Bunched pulses mean stillness.</li>
+    <li><b>Gold to red</b>The colour follows your posture score. In range, the light is gold, and where it stacks up it glows almost white. As posture drifts further from range, it turns amber, then red, and flickers and shakes. A good day is a golden column; a hard day spreads into red fans and drooping hooks.</li>
+  </ul>
+
+  <h2>Same kind of day, different posture</h2>
+  <div class="three">
+    <figure><div class="art small"><canvas id="c1" role="img" aria-label="Posture art, mostly in range"></canvas></div><figcaption><b>Mostly in range</b><span id="t1"></span></figcaption></figure>
+    <figure><div class="art small"><canvas id="c2" role="img" aria-label="Posture art, mixed day"></canvas></div><figcaption><b>Mixed</b><span id="t2"></span></figcaption></figure>
+    <figure><div class="art small"><canvas id="c3" role="img" aria-label="Posture art, mostly out of range"></canvas></div><figcaption><b>Mostly out of range</b><span id="t3"></span></figcaption></figure>
+  </div>
+
+  <h2>For the engineer: what it is drawn from</h2>
+  <ul class="eng">
+    <li><b>The shape</b> is the dandelion stem from <code>plant()</code> in <code>src/ema.js</code>, kept in 3D:
+      Colour comes from the live score: gold at 90 and above, amber around 75, red at 40 and below.
+      <ul>
+        <li>Trunk slump bends the stem toward <code>DROOP_DIR</code> by up to 190°.</li>
+        <li>Side balance tips it along <code>RIGHT0</code> by up to <code>MAX_TILT</code> (50°).</li>
+        <li>Forward head nods the seed head toward <code>NOD_DIR</code> by up to 85° and narrows how far it opens (<code>phiMax</code>).</li>
+        <li>Raised shoulders fold the seeds toward the head's axis (<code>fold: 0.62 * shoulder</code>) and shorten them, so the seed head closes into a bud.</li>
+      </ul>
+      Each sample draws the full stem polyline from the base, plus the head centre as the lamp. Every five minutes it also draws the seed head's 16 seeds, and adds a soft glowing knot when the shoulder deviation is above 0.45. The camera sits slightly above and in front, with perspective.</li>
+    <li><b>Per sample</b> (every 10 seconds): the smoothed deviations EMA already keeps in <code>sm</code> (<code>trunk</code>, <code>tilt</code>, <code>head</code>, <code>shoulder</code>) and the live score, weighted as in <code>src/posture.js</code>. In range is 75+ (<code>BAD</code> in <code>src/companion.js</code>).</li>
+    <li><b>Breaks and gaps</b>: movement breaks the companion logs draw the stem stretched tall. Time out of view draws nothing.</li>
+    <li><b>Look</b>: everything is drawn additively, so repeated poses build brightness. A blurred copy of the light layer gives the photographic bloom, and the grid studio and grain are drawn on a canvas. No video or images of the person are used.</li>
+  </ul>
+  <footer>Mock-up. Every day here is generated sample data, not a real recording.</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const noise=(R,K)=>{const k=Array.from({length:K+2},()=>R()*2-1);return x=>{x=Math.max(0,Math.min(K,x));const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return k[i]*(1-u)+k[i+1]*u}};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+
+// ---- the EMA dandelion, as src/ema.js plant() bends it ----
+const DEG=Math.PI/180,MAX_TILT=50*DEG,AZ=25*DEG;
+const V={add:(a,b)=>a.map((v,i)=>v+b[i]),sub:(a,b)=>a.map((v,i)=>v-b[i]),mul:(a,s)=>a.map(v=>v*s),dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)}};
+const UP=[0,1,0],RIGHT0=[Math.cos(AZ),0,-Math.sin(AZ)],TOWARD0=[Math.sin(AZ),0,Math.cos(AZ)];
+const DROOP_DIR=V.norm([.8,0,-.6]),NOD_DIR=V.norm(V.add(V.mul(TOWARD0,.6),RIGHT0)),RAD=.5;
+const NSEG=22;
+// seed directions on the globe (Fibonacci sphere), as the seed head's pappus
+const FIB=Array.from({length:16},(_,i)=>{const z=1-(i+.5)/16*2,r=Math.sqrt(1-z*z),th=i*Math.PI*(3-Math.sqrt(5));return[Math.acos(z),th]});
+function stem(trunk,tilt,hd,sw,stretch=1,sh=0,rot=0){
+  const L=1.7*(1-.12*trunk)*stretch;
+  const bendVec=V.add(V.add(V.mul(DROOP_DIR,190*DEG*trunk),V.mul(RIGHT0,tilt)),V.add(V.mul(RIGHT0,sw[0]),V.mul(TOWARD0,sw[1])));
+  const bend=Math.hypot(...bendVec),bdir=bend>1e-6?V.mul(bendVec,1/bend):RIGHT0;
+  const lean=Math.abs(tilt)/MAX_TILT,pw=1.35+2.2*(trunk/(trunk+lean+1e-6))*Math.min(1,trunk*1.5);
+  let pos=[0,0,0],T=UP;const pts=[pos];
+  for(let i=1;i<=NSEG;i++){const a=bend*Math.pow(i/NSEG,pw);T=V.add(V.mul(UP,Math.cos(a)),V.mul(bdir,Math.sin(a)));pos=V.add(pos,V.mul(T,L/NSEG));pts.push(pos)}
+  const nod=85*DEG*hd,fwd=V.norm(V.sub(NOD_DIR,V.mul(T,V.dot(NOD_DIR,T)))),axis=V.norm(V.add(V.mul(T,Math.cos(nod)),V.mul(fwd,Math.sin(nod))));
+  const neck=V.add(pos,V.mul(V.norm(V.add(T,axis)),.12*hd*(RAD/.55)));
+  if(hd>.01)pts.push(neck);
+  const c=V.add(neck,V.mul(axis,.05*RAD/.55));
+  // seed head: open to phiMax (forward head narrows it); raised shoulders fold the seeds toward the axis into a bud
+  const phiMax=(165-95*hd)*DEG,fold=.62*sh,len=.4*(1-.15*sh)*(1-.2*sh);
+  const u=V.norm(Math.abs(axis[1])<.9?[axis[2],0,-axis[0]]:[1,0,0]),v=[axis[1]*u[2]-axis[2]*u[1],axis[2]*u[0]-axis[0]*u[2],axis[0]*u[1]-axis[1]*u[0]];
+  const rays=FIB.map(([phi,th])=>{const ph=phi/Math.PI*phiMax,t=th+rot;
+    let d=V.add(V.add(V.mul(u,Math.sin(ph)*Math.cos(t)),V.mul(v,Math.sin(ph)*Math.sin(t))),V.mul(axis,Math.cos(ph)));
+    d=V.norm(V.add(V.mul(d,1-fold),V.mul(axis,fold)));return V.add(c,V.mul(d,len))});
+  return{pts,c,axis,rays};
+}
+// camera: a little above and in front, looking at the plant, with perspective
+const EL=13*DEG,DIST=7;
+const cam=p=>{const x=V.dot(p,RIGHT0),y=p[1]-.75,z=V.dot(p,TOWARD0);const yv=y*Math.cos(EL)-z*Math.sin(EL),zv=z*Math.cos(EL)+y*Math.sin(EL),k=DIST/(DIST-zv);return[x*k,yv*k]};
+// fixed frame: every pose the stem can take fits, so days can be compared
+const FRAME=(()=>{const b=[1e9,-1e9,1e9,-1e9];const add=p=>{const q=cam(p);b[0]=Math.min(b[0],q[0]);b[1]=Math.max(b[1],q[0]);b[2]=Math.min(b[2],q[1]);b[3]=Math.max(b[3],q[1])};
+  for(let tr=0;tr<=.8;tr+=.05)for(let tl=-.7;tl<=.701;tl+=.1)for(const hd of[0,.6]){const s=stem(tr,tl*MAX_TILT,hd,[0,0]);s.pts.forEach(add);add(s.c);s.rays.forEach(add)}
+  add(stem(0,0,0,[0,0],1.2).c);return b})();
+
+// ---- a sample day: posture deviations every 10 s from 9am to 5pm ----
+const N=2880,SEC=10;
+function genDay(seed,q){
+  const R=rng(seed),U=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)],chance=p=>R()<p;
+  // this day's character: every sample day draws its own habits
+  const D={
+    trend:pick([-.35,-.15,0,.2,.4,.55]),      // + tires through the day, - a rough morning that improves
+    leanSide:pick([-1,-1,-.5,0,0,.5,1,1]),      // habitual side to lean toward
+    leanRate:U(1.2,6),leanOn:U(.08,.4),leanAmt:U(.6,1.6),
+    tense:pick([.25,.6,1,1.4,1.8]),tenseRate:U(8,40),
+    headFwd:U(.1,.8),restless:pick([.3,.6,1,1.5,2.3]),spike:pick([.6,.9,1.3,1.9,2.6]),
+    // resting habit: where this person's 'upright' actually sits, still within range
+    homeTilt:pick([-1,-.5,0,0,.5,1])*U(.08,.2)*MAX_TILT,homeTrunk:pick([0,0,.06,.12]),breakGap:U(18,48),breakHabit:U(.3,1.1),
+  };
+  const nA=noise(R,30),nB=noise(R,160),nC=noise(R,40),nD=noise(R,70),nE=noise(R,900),nF=noise(R,900),nG=noise(R,700),nH=noise(R,12),nS=noise(R,45);
+  // the shape of the day: lunch, a meeting away from the desk, a late start or early finish
+  const gaps=[];if(chance(.85)){const s=U(2.4,4.6)/8;gaps.push([s,s+U(.35,1)/8])}
+  if(chance(.55)){const s=U(.3,7.2)/8;gaps.push([s,s+U(.25,.75)/8])}
+  if(chance(.3))gaps.push([0,U(.1,.6)/8]);if(chance(.3))gaps.push([1-U(.1,.7)/8,1.01]);
+  // slump spells: none, or one to three, at their own times
+  const spells=Array.from({length:pick([0,1,1,2,2,3])},()=>[U(.05,.95),U(.03,.1),U(.6,1.4)]);
+  const ph=R(),away=[],rt=[],rl=[],rh=[],rs=[];
+  for(let i=0;i<N;i++){const t=i/N;
+    away[i]=gaps.some(([a,b])=>t>=a&&t<b);
+    let drive=.55*nA(t*30)+.25*nB(t*160)+(D.trend>=0?D.trend*t:-D.trend*(1-t)*1.4);
+    for(const[c,w,h]of spells)drive+=h*Math.exp(-(((t-c)/w)**2));
+    rt[i]=Math.pow(Math.max(0,drive-.15),D.spike); // spiky days: rare deep slumps; flat days: constant mild drift
+    // leans come in spells, mostly toward this day's habitual side
+    const ld=Math.abs(nC(t*40)),side=Math.tanh(6*Math.sin(Math.PI*2*(t*D.leanRate/2+ph))+2*nH(t*12)+4*D.leanSide);
+    const lm=Math.max(0,ld-D.leanOn)*2.4*D.leanAmt;rl[i]=side*lm;rt[i]*=1-.65*Math.min(1,lm); // leaning on one side, rather than slumping forward
+    rh[i]=Math.max(0,.55*rt[i]+D.headFwd*(nD(t*70)+.25)-.12);
+    // raised shoulders come in tense spells, a little more often when slumped
+    rs[i]=Math.max(0,D.tense*nS(t*D.tenseRate)-.1)+.2*rt[i];}
+  const brk=[];for(let m=U(10,40);m<470;m+=D.breakGap*U(.7,1.3)){const i=Math.round(m/480*N);if(!away[i]&&!away[Math.min(N-1,i+12)]&&R()<D.breakHabit*(.25+.7*q))brk.push(i)}
+  for(const b of brk)for(let i=b;i<Math.min(N,b+N*.08);i++){const f=1-.75*Math.exp(-(((i-b)/(N*.03))**2));rt[i]*=f;rh[i]*=f;rl[i]*=f;rs[i]*=f}
+  // weights as src/posture.js: trunk .25, stack .15, lateral .2, head .25, shoulders .15
+  const score=k=>rt.map((_,i)=>{const tr=clamp(k*rt[i]),hd=clamp(k*rh[i]),la=clamp(k*Math.abs(rl[i])),so=clamp(k*rs[i]);return 1-(.25*tr+.15*clamp(.5*tr+.7*hd)+.2*la+.25*hd+.15*so)});
+  const frac=s=>{let a=0,n=0;s.forEach((v,i)=>{if(!away[i]){n++;if(v>=.75)a++}});return n?a/n:1};
+  let lo=0,hi=12;for(let it=0;it<40;it++){const m=(lo+hi)/2;if(frac(score(m))>q)lo=m;else hi=m}
+  const k=(lo+hi)/2,s=score(k);
+  // EMA glides between poses, so smooth the deviations (forward and back)
+  const sm=a=>{const o=a.slice();for(let p=0;p<2;p++){for(let i=1;i<N;i++)o[i]+=(o[i-1]-o[i])*.82;for(let i=N-2;i>=0;i--)o[i]+=(o[i+1]-o[i])*.82}return o};
+  const tr=sm(rt.map(v=>clamp(k*v))),tl=sm(rl.map(v=>clamp(k*v,-1,1)*MAX_TILT)),hd=sm(rh.map(v=>clamp(k*v))),so=sm(rs.map(v=>clamp(k*v)));
+  const inBrk=i=>{for(const b of brk)if(i>=b&&i<b+12)return b;return -1};
+  const st=[],rw=D.restless;
+  for(let i=0;i<N;i++){const sec=i*SEC;
+    // EMA's idle sway keeps the upright column alive rather than a single line; restless days sway more
+    const sw=[rw*(.05*Math.sin(sec*.013)+.045*nE(i/N*160)),rw*(.04*Math.sin(sec*.009+1)+.035*nG(i/N*140))],bt=.04*(.5+.5*Math.sin(sec*.0097+1.3))+.03*Math.abs(nF(i/N*120));
+    const b=inBrk(i);let stretch=1,t0=tr[i]+bt+D.homeTrunk,h0=hd[i],l0=tl[i]+D.homeTilt,s0=so[i];
+    if(b>=0){const u=(i-b)/12,e=Math.sin(Math.PI*u);stretch=1+.2*e;t0*=1-e;h0*=1-e;s0*=1-e;l0=l0*(1-e)+.25*Math.sin(u*Math.PI*2)*e}
+    st.push(stem(Math.min(1,t0),l0,h0,sw,stretch,s0,i*.61))}
+  // a few words on this day's character, measured from what was generated
+  let L=0,Rt=0,ten=0,n=0,early=0,late=0;
+  for(let i=0;i<N;i++){if(away[i])continue;n++;if(tl[i]<-.12)L++;if(tl[i]>.12)Rt++;if(so[i]>.45)ten++;if(tr[i]>.3){if(i<N/2)early++;else late++}}
+  const desc=[];
+  if(L+Rt>n*.06)desc.push(L>Rt*2?'leans mostly left':Rt>L*2?'leans mostly right':'leans both ways');
+  desc.push(ten>n*.15?'tense shoulders':ten<n*.03?'relaxed shoulders':'some shoulder tension');
+  if(early+late>n*.05)desc.push(late>early*1.5?'slumps later in the day':early>late*1.5?'slumps in the morning':'slumps on and off');
+  if(rw>1.4)desc.push('restless');else if(rw<.7)desc.push('very still');
+  if(Math.abs(D.homeTilt)>.1*MAX_TILT)desc.push(`sits tilted ${D.homeTilt<0?'left':'right'}`);
+  if(D.spike>1.8)desc.push('a few deep slumps');else if(D.spike<.7)desc.push('mild drift all day');
+  return{seed,s,away,brk,st,tr,so,desc,pct:Math.round(frac(s)*100)};
+}
+
+// ---- drawing: a long exposure in a grid studio ----
+function draw(cv,day,opt={}){
+  const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const PW=Math.round(W*dpr),PH=Math.round(H*dpr);cv.width=PW;cv.height=PH;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const pad=Math.min(W,H)*.09,bottom=opt.strip?34:0,fw=FRAME[1]-FRAME[0],fh=FRAME[3]-FRAME[2];
+  const sc=Math.min((W-2*pad)/fw,(H-2*pad-bottom)/fh),ox=W/2-(FRAME[0]+FRAME[1])/2*sc,oy=pad+FRAME[3]*sc+((H-2*pad-bottom)-fh*sc)/2;
+  const P=p=>{const q=cam(p);return[ox+q[0]*sc,oy-q[1]*sc]},unit=Math.min(W,H),R=rng(day.seed*13+5);
+  const base=P([0,0,0]);
+
+  // studio: dark room, grid wall behind, grid floor, a soft pool of light
+  g.fillStyle='#070707';g.fillRect(0,0,W,H);
+  const pool=g.createRadialGradient(base[0],base[1]-unit*.25,0,base[0],base[1]-unit*.25,unit*.95);
+  pool.addColorStop(0,'rgba(120,118,112,.22)');pool.addColorStop(.55,'rgba(70,68,64,.08)');pool.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=pool;g.fillRect(0,0,W,H);
+  const WALL=-1.1,GS=.25,line=(a,b,al)=>{const p=P(a),q=P(b);g.strokeStyle=`rgba(225,222,214,${al})`;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
+  const at=(x,y,z)=>V.add(V.add(V.mul(RIGHT0,x),V.mul(UP,y)),V.mul(TOWARD0,z));
+  g.lineWidth=Math.max(.6,unit*.0016);
+  for(let x=-5;x<=5.001;x+=GS)line(at(x,0,WALL),at(x,4,WALL),.07);
+  for(let y=0;y<=4.001;y+=GS)line(at(-5,y,WALL),at(5,y,WALL),.07);
+  for(let x=-5;x<=5.001;x+=GS)line(at(x,0,WALL),at(x,0,3),.06);
+  for(let z=WALL;z<=3.001;z+=GS)line(at(-5,0,z),at(5,0,z),.06);
+  line(at(-5,0,WALL),at(5,0,WALL),.16); // where the wall meets the floor
+  const vig=g.createRadialGradient(W/2,H*.45,unit*.3,W/2,H*.45,Math.max(W,H)*.78);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.75)');
+  g.fillStyle=vig;g.fillRect(0,0,W,H);
+
+  // light layer, drawn additively on its own canvas
+  const Lc=document.createElement('canvas');Lc.width=PW;Lc.height=PH;const l=Lc.getContext('2d');l.setTransform(dpr,0,0,dpr,0,0);
+  l.globalCompositeOperation='lighter';l.lineCap='round';l.lineJoin='round';
+  const inR=i=>day.s[i]>=.75,good=i=>sstep(.6,.95,day.s[i]);
+  // gold when upright, through amber, to red the further the posture is from in range
+  const HEAT=[[0,[225,38,32]],[.45,[245,96,48]],[.75,[255,160,78]],[1,[255,212,132]]];
+  const heat=(i,a)=>{const t=clamp((day.s[i]-.4)/(.9-.4));let k=1;while(k<HEAT.length-1&&t>HEAT[k][0])k++;const[t0,c0]=HEAT[k-1],[t1,c1]=HEAT[k],u=clamp((t-t0)/(t1-t0));
+    return`rgba(${c0.map((c,j)=>Math.round(c+(c1[j]-c)*u)).join(',')},${a})`};
+  // 1. the stem, every 30 s, as a streak from the base
+  const every=opt.every||3;
+  for(let i=0;i<N;i+=every){if(day.away[i])continue;const ok=inR(i),gd=good(i),pts=day.st[i].pts;
+    if(ok){l.strokeStyle=heat(i,mix(.022,.032,gd));l.lineWidth=unit*mix(.0026,.0032,gd);l.setLineDash([])}
+    else{l.strokeStyle=heat(i,.075);l.lineWidth=unit*.0017;const d=unit*(.004+.012*R());l.setLineDash([d,d*(1+2*R())]);l.lineDashOffset=R()*40}
+    // out of range, the light shakes: a small tremor that grows up the stem
+    const tr=ok?0:unit*.006*(1-day.s[i]);
+    l.beginPath();let p=P(pts[0]);l.moveTo(p[0],p[1]);for(let k=1;k<pts.length;k++){p=P(pts[k]);const f=k/pts.length;l.lineTo(p[0]+(R()-.5)*tr*f*2,p[1]+(R()-.5)*tr*f*2)}l.stroke()}
+  l.setLineDash([]);
+  // 2. the lamp on the seed head: a continuous trail
+  for(let i=0;i<N-1;i++){if(day.away[i]||day.away[i+1])continue;const ok=inR(i),a=P(day.st[i].c),b=P(day.st[i+1].c);
+    l.strokeStyle=heat(i,ok?mix(.045,.08,good(i)):.09);l.lineWidth=unit*(ok?.002:.0015);
+    l.beginPath();l.moveTo(a[0],a[1]);l.lineTo(b[0],b[1]);l.stroke()}
+  // 3. Gilbreth pulses: one teardrop a minute, pointing the way the head moved
+  for(let i=6;i<N-6;i+=6){if(day.away[i])continue;const ok=inR(i),a=P(day.st[i-3].c),b=P(day.st[i].c),c=P(day.st[i+3].c);
+    let dx=c[0]-a[0],dy=c[1]-a[1];const m=Math.hypot(dx,dy);const r=unit*(ok?.0042:.003);
+    l.fillStyle=heat(i,ok?mix(.1,.2,good(i)):.18);
+    l.beginPath();if(m<.5){l.arc(b[0],b[1],r,0,7)}else{dx/=m;dy/=m;const tail=r*3.2;
+      l.moveTo(b[0]+dx*r,b[1]+dy*r);l.arc(b[0],b[1],r,Math.atan2(dy,dx)-Math.PI/2,Math.atan2(dy,dx)+Math.PI/2,true);l.lineTo(b[0]-dx*tail,b[1]-dy*tail);l.closePath()}
+    l.fill()}
+  // 4. the seed head, every 5 minutes: an open burst of seeds when the shoulders are relaxed, a folded bud when they are raised
+  for(let i=0;i<N;i+=30){if(day.away[i])continue;const ok=inR(i),gd=good(i),S=day.st[i],c=P(S.c),tense=day.so[i];
+    l.strokeStyle=heat(i,ok?mix(.05,.08,gd):.07+.05*tense);l.lineWidth=unit*(.0012+.0008*tense);
+    l.fillStyle=heat(i,ok?mix(.06,.1,gd):.08+.14*tense);
+    for(const t of S.rays){const q=P(t);l.beginPath();l.moveTo(c[0],c[1]);l.lineTo(q[0],q[1]);l.stroke();l.beginPath();l.arc(q[0],q[1],unit*(.0016+.0012*tense),0,7);l.fill()}
+    // a raised-shoulder bud: the folded seeds bunch into one tight, cool, bright tip
+    if(tense>.45){let bx=0,by=0;for(const t of S.rays){const q=P(t);bx+=q[0];by+=q[1]}bx/=S.rays.length;by/=S.rays.length;
+      const dx=bx-c[0],dy=by-c[1],m=Math.hypot(dx,dy)||1,w=unit*(.0025+.003*tense);
+      l.strokeStyle=heat(i,.08+.1*tense);l.lineWidth=w*.45;l.beginPath();l.moveTo(c[0],c[1]);l.lineTo(bx+dx/m*w,by+dy/m*w);l.stroke();
+      const bg=l.createRadialGradient(bx,by,0,bx,by,w*2.4);bg.addColorStop(0,heat(i,.28+.25*tense));bg.addColorStop(.35,heat(i,.1+.1*tense));bg.addColorStop(1,heat(i,0));
+      l.fillStyle=bg;l.beginPath();l.ellipse(bx,by,w*2.4,w*1.5,Math.atan2(dy,dx),0,7);l.fill()}}
+  // 5. the root: the one fixed point everything grows from
+  const rg=l.createRadialGradient(base[0],base[1],0,base[0],base[1],unit*.05);rg.addColorStop(0,'rgba(255,245,225,.9)');rg.addColorStop(.2,'rgba(255,230,200,.35)');rg.addColorStop(1,'rgba(255,220,180,0)');
+  l.fillStyle=rg;l.beginPath();l.arc(base[0],base[1],unit*.05,0,7);l.fill();
+  // 6. a ghost of the seed head where it rested most, like the blurred sitter in Gilbreth's plates
+  let cx=0,cy=0,cn=0;day.st.forEach((s,i)=>{if(!day.away[i]&&day.s[i]>=.85){const p=P(s.c);cx+=p[0];cy+=p[1];cn++}});
+  if(cn>N*.05){cx/=cn;cy/=cn;const gr=unit*.085*Math.min(1,cn/(N*.4)+.4),G=rng(day.seed+9);
+    for(let k=0;k<70;k++){const a=G()*Math.PI*2,r=gr*(.6+.4*G());l.strokeStyle='rgba(235,232,225,.045)';l.lineWidth=unit*.0016;
+      l.beginPath();l.moveTo(cx,cy);l.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.95);l.stroke()}
+    const hg=l.createRadialGradient(cx,cy,0,cx,cy,gr*1.3);hg.addColorStop(0,'rgba(235,232,225,.10)');hg.addColorStop(1,'rgba(235,232,225,0)');l.fillStyle=hg;l.beginPath();l.arc(cx,cy,gr*1.3,0,7);l.fill()}
+
+  // bloom: a blurred copy of the light (downsample then upsample), then the sharp light on top
+  const B=document.createElement('canvas');B.width=Math.max(1,PW>>3);B.height=Math.max(1,PH>>3);const b=B.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(Lc,0,0,B.width,B.height);
+  const B2=document.createElement('canvas');B2.width=Math.max(1,PW>>2);B2.height=Math.max(1,PH>>2);const b2=B2.getContext('2d');b2.imageSmoothingQuality='high';b2.drawImage(B,0,0,B2.width,B2.height);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.imageSmoothingQuality='high';
+  g.globalAlpha=.9;g.drawImage(B2,0,0,PW,PH);g.globalAlpha=1;g.drawImage(Lc,0,0);
+  g.globalCompositeOperation='source-over';g.setTransform(dpr,0,0,dpr,0,0);
+
+  // labels, in the spirit of the plate numbers scratched onto the negatives
+  if(opt.labels){
+    g.font='12px ui-monospace,Menlo,monospace';g.fillStyle='rgba(255,255,255,.55)';g.textAlign='left';
+    g.fillText('EMA · 9AM–5PM · '+day.pct+'% IN RANGE',pad*.6,pad*.6+4);
+    g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=.7;g.fillStyle='rgba(255,255,255,.55)';g.font='12px system-ui,sans-serif';
+    g.beginPath();g.moveTo(base[0]-10,base[1]+2);g.lineTo(base[0]-W*.12,base[1]+H*.05);g.stroke();g.textAlign='right';g.fillText('base',base[0]-W*.12-6,base[1]+H*.05+4);
+    const up=P(stem(0,0,0,[0,0]).c);g.beginPath();g.moveTo(up[0]-unit*.07,up[1]-unit*.02);g.lineTo(up[0]-W*.2,up[1]-H*.06);g.stroke();g.fillText('upright',up[0]-W*.2-6,up[1]-H*.06+4);
+    const lab=(i,text,dx,dy)=>{if(i<0)return;const p=P(day.st[i].c),m=9*60+Math.round(i*SEC/60),hh=Math.floor(m/60),mm=m%60,tm=`${(hh-1)%12+1}:${String(mm).padStart(2,'0')}${hh<12?'am':'pm'}`;
+      g.beginPath();g.moveTo(p[0]+dx*.15,p[1]+dy*.15);g.lineTo(p[0]+dx,p[1]+dy);g.stroke();g.textAlign=dx>0?'left':'right';g.fillText(`${text}, ${tm}`,p[0]+dx+(dx>0?6:-6),p[1]+dy+4)};
+    let si=-1,sv=.35,hi=-1,hv=.35;day.st.forEach((_,i)=>{if(day.away[i]||i<60)return;if(day.tr[i]>sv){sv=day.tr[i];si=i}if(day.so[i]>hv){hv=day.so[i];hi=i}});
+    lab(si,'deepest slump',W*.1,H*.05);
+    lab(hi,'shoulders raised',W*.16,-H*.1);
+  }
+  // the day as a strip along the bottom: bright where in range, ticks for breaks
+  if(opt.strip){const y=H-22,x0=pad,x1=W-pad;
+    for(let i=0;i<N;i+=4){if(day.away[i])continue;g.fillStyle=heat(i,inR(i)?.45+.4*good(i):.6);g.fillRect(x0+(x1-x0)*i/N,y,(x1-x0)*4/N+.5,3)}
+    g.fillStyle='rgba(255,255,255,.85)';for(const bk of day.brk)g.fillRect(x0+(x1-x0)*bk/N-.5,y-5,1.5,13);
+    g.fillStyle='rgba(255,255,255,.4)';g.font='11px system-ui,sans-serif';g.textAlign='left';g.fillText('9am',x0,y+16);g.textAlign='right';g.fillText('5pm',x1,y+16)}
+  // film grain
+  const G=rng(day.seed+1);for(let k=0;k<W*H/160;k++){const v=G();g.fillStyle=v>.5?`rgba(255,255,255,${.03*G()})`:`rgba(0,0,0,${.12*G()})`;g.fillRect(G()*W,G()*H,1,1)}
+}
+
+let seed=20261205,day;const cv=$('main');
+function update(){const q=+$('q').value/100;$('qv').textContent=$('q').value+'%';day=genDay(seed,q);draw(cv,day,{labels:1,strip:1});
+  $('cap').textContent=`Sample day · ${day.pct}% in range · ${day.brk.length} movement breaks · ${day.desc.join(', ')} · the strip along the bottom is the same day, 9am to 5pm`}
+let pend;const later=f=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(f)};
+$('q').addEventListener('input',()=>later(update));
+$('again').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);update()});
+const EX=[['c1','t1',.92],['c2','t2',.6],['c3','t3',.25]].map(([c,t,q])=>({c:$(c),t:$(t),d:genDay(4242,q)}));
+function drawEx(){EX.forEach(e=>{draw(e.c,e.d,{every:4});e.t.textContent=`${e.d.pct}% in range · ${e.d.brk.length} breaks`})}
+const ro=new ResizeObserver(()=>later(()=>{draw(cv,day,{labels:1,strip:1});drawEx()}));
+update();drawEx();ro.observe(cv);EX.forEach(e=>ro.observe(e.c));
+}
+</script>
+</body>
+</html>
